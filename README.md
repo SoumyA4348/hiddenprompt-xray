@@ -4,6 +4,10 @@ Drop a PDF in the browser and see the text an AI reviewer would read but a perso
 1-point fonts, invisible or transparent text, text off the page, covered text, switched-off layers.
 Hidden prompts are lit up on the page, and you can download a clean copy.
 
+**Try it:** https://soumya4348.github.io/hiddenprompt-xray/
+
+![Scanning the sample PDF: a white-text prompt on page 3 is lit up and explained](docs/demo.gif)
+
 The file never leaves the browser tab. The page loads only its own files (no CDN, no analytics, no fonts
 from Google), so reviewers can check confidential submissions.
 
