@@ -26,7 +26,8 @@ from Google), so reviewers can check confidential submissions.
 
 ## Checks
 
-- Detector tests (`tests/test_hiddenprompt_scan.py` from the repo) inside Pyodide: 24/24 pass.
+- Detector tests (`tests/test_hiddenprompt_scan.py` from the repo) inside Pyodide: 26/26 pass.
+- `python tools/test_xray.py` (needs `pymupdf`): text of size zero gets a box on the page and shows in the AI text.
 - Lin et al.'s 18 known positives (arXiv 2507.06185v2, Table 1): 18/18 `prompt`, with verdict, intent and
   reasons identical to native Python on PyMuPDF 1.28 (`tools/results/`).
 - Browser smoke test (engine loads, sample scan, clean copy): Chromium, Firefox, WebKit.

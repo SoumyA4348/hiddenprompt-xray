@@ -70,9 +70,15 @@ def scan(data):
     by_page = {}
     for i, run in enumerate(rep["runs"]):
         by_page.setdefault(run["page"], []).append(i)
-    hidden = {}
+    hidden, zero = {}, {}
     for pno, idx in by_page.items():
         page = _doc[pno - 1]
+        zero[pno] = list(hps._zero_size(page))   # not in the page's spans, so it is placed and listed on its own
+        if zero[pno]:
+            text = " ".join(t for _, t in zero[pno])
+            i = next(i for i in reversed(idx) if rep["runs"][i]["reasons"] == ["tiny"] and text.startswith(rep["runs"][i]["text"]))
+            rep["runs"][i].update(boxes=[list(box) for box, _ in zero[pno]], hits=hps.lexicon_hits(hps.norm(text)))
+            idx.remove(i)
         spans = list(_page_spans(page))
         for i, ks in zip(idx, _locate([rep["runs"][i] for i in idx], spans, page.rect)):
             run = rep["runs"][i]
@@ -82,11 +88,11 @@ def scan(data):
     for run in rep["runs"]:
         run.setdefault("boxes", [])
         run.setdefault("hits", hps.lexicon_hits(hps.norm(run["text"])))
-    rep["ai_text"] = _ai_text(_doc, hidden)
+    rep["ai_text"] = _ai_text(_doc, hidden, zero)
     return rep
 
 
-def _ai_text(doc, hidden):
+def _ai_text(doc, hidden, zero):
     """Extracted text as [(text, is_hidden)] segments: what an LLM receives from this file."""
     out = []
     for page in doc:
@@ -97,6 +103,8 @@ def _ai_text(doc, hidden):
                 out.append(["\n" if (b, li) != last else " ", False])
             out.append([s["text"], k in marked])
             last, k = (b, li), k + 1
+        for _, text in zero.get(page.number + 1, ()):
+            out += [["\n", False], [text, True]]
         out.append(["\n\n", False])
     merged = []
     for text, h in out:
